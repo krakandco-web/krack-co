@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { defaultSiteConfig, type SiteConfig } from "../lib/site-config";
 import { BrandLogo } from "./brand-logo";
 
 const shopLinks = [
@@ -13,8 +14,10 @@ const shopLinks = [
 
 export function StorefrontFooter({
   liveNewsletter,
+  siteConfig = defaultSiteConfig,
 }: {
   liveNewsletter: boolean;
+  siteConfig?: SiteConfig;
 }) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -22,7 +25,7 @@ export function StorefrontFooter({
   return (
     <footer>
       <Image
-        src="/branding/storefront-landscape.webp"
+        src={siteConfig.footerLandscapeUrl}
         alt=""
         width={2145}
         height={302}
@@ -37,7 +40,11 @@ export function StorefrontFooter({
               className="footer-brand"
               aria-label="KRAK&CO. home, footer"
             >
-              <BrandLogo decorative />
+              <BrandLogo
+                decorative
+                src={siteConfig.brandLogoUrl}
+                alt={siteConfig.brandLogoAlt}
+              />
             </Link>
           </div>
           <nav aria-label="Footer home">

@@ -1683,3 +1683,350 @@ body::before {
 .checkout-total {
   margin-top: 0.85rem;
 }
+
+/* Admin Dashboard */
+.admin-page {
+  display: grid;
+  gap: 1.25rem;
+}
+.admin-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.admin-breadcrumbs {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+.admin-breadcrumbs a:hover {
+  color: var(--orange);
+}
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: var(--peach);
+  color: var(--brown);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.admin-banner {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.6rem;
+  font-weight: 600;
+}
+.admin-banner.success {
+  background: #e7f6ea;
+  color: #164e24;
+  border: 1px solid #9bd1a7;
+}
+.admin-banner.error {
+  background: #fde8e8;
+  color: #7b1d1d;
+  border: 1px solid #f5a9a9;
+}
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+}
+.admin-kpi {
+  background: #fff9f2;
+  border: 1px solid var(--peach);
+  border-radius: 0.75rem;
+  padding: 1rem 1.15rem;
+  display: grid;
+  gap: 0.25rem;
+}
+.admin-kpi small {
+  opacity: 0.75;
+  font-weight: 600;
+}
+.admin-kpi strong {
+  font-size: 1.5rem;
+}
+.admin-tabs {
+  margin-bottom: 0.25rem;
+}
+.admin-stack {
+  display: grid;
+  gap: 1.1rem;
+}
+.admin-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+.admin-search {
+  min-width: 220px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--peach);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--brown);
+}
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem 1rem;
+  margin-top: 0.75rem;
+}
+.admin-col-span-2 {
+  grid-column: 1 / -1;
+}
+.admin-form-grid label,
+.admin-subform label,
+.admin-stack > label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.admin-form-grid input:not([type="checkbox"]),
+.admin-form-grid select,
+.admin-form-grid textarea,
+.admin-subform input:not([type="checkbox"]),
+.admin-subform select,
+.admin-stack > label input,
+.admin-stack > label textarea,
+.admin-image-controls input,
+.admin-image-controls select {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #d9bfa8;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: var(--brown);
+  font: inherit;
+}
+.admin-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.admin-checkbox {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+.admin-product-card {
+  border: 1px solid var(--peach);
+  border-radius: 0.65rem;
+  padding: 0.85rem 1rem;
+  background: #fffcf8;
+}
+.admin-product-card > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 1rem;
+}
+.admin-product-body {
+  margin-top: 1rem;
+  display: grid;
+  gap: 1rem;
+}
+.admin-divider {
+  border: 0;
+  border-top: 1px solid var(--peach);
+  margin: 0.25rem 0;
+}
+.admin-subform {
+  padding: 0.85rem;
+  background: var(--cream);
+  border-radius: 0.5rem;
+  border: 1px dashed #d9bfa8;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.admin-image-field {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 0.85rem;
+  align-items: center;
+  padding: 0.75rem;
+  background: var(--cream);
+  border: 1px solid var(--peach);
+  border-radius: 0.6rem;
+}
+.admin-image-preview {
+  width: 96px;
+  height: 72px;
+  border-radius: 0.45rem;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--peach);
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+}
+.admin-image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.admin-image-controls {
+  display: grid;
+  gap: 0.5rem;
+}
+.admin-image-controls label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.admin-image-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.admin-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.admin-media-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.admin-media-tile {
+  width: 140px;
+  padding: 0.5rem;
+  border: 1px solid var(--peach);
+  border-radius: 0.5rem;
+  background: #fff;
+  display: grid;
+  gap: 0.4rem;
+}
+.admin-media-tile img {
+  width: 100%;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 0.35rem;
+}
+.admin-slide-card {
+  border: 1px solid var(--peach);
+  border-radius: 0.6rem;
+  padding: 0.9rem;
+  background: #fffcf8;
+  display: grid;
+  gap: 0.75rem;
+}
+.admin-muted {
+  opacity: 0.75;
+  margin: 0;
+}
+.admin-error {
+  color: #9e1c1c;
+  font-weight: 600;
+}
+.admin-summary {
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .admin-image-field {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Swipeable Product Card & Detail Galleries */
+.product-card-media {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+}
+.card-gallery-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(73, 36, 22, 0.18);
+  background: rgba(255, 243, 229, 0.9);
+  color: var(--brown);
+  font-size: 1.15rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.card-gallery-nav:hover {
+  background: var(--cream);
+}
+.card-gallery-nav.prev {
+  left: 0.45rem;
+}
+.card-gallery-nav.next {
+  right: 0.45rem;
+}
+.card-gallery-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 0.45rem;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.25rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(73, 36, 22, 0.45);
+}
+.card-gallery-dots button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 243, 229, 0.55);
+}
+.card-gallery-dots button[aria-pressed="true"] {
+  background: var(--cream);
+  transform: scale(1.2);
+}
+.product-detail-gallery {
+  display: grid;
+  gap: 0.75rem;
+}
+.product-detail-stage {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+}
+.product-detail-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.product-detail-thumbs button {
+  width: 68px;
+  height: 52px;
+  padding: 0;
+  border-radius: 0.45rem;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: #fff;
+}
+.product-detail-thumbs button[aria-pressed="true"] {
+  border-color: var(--orange);
+}
+.product-detail-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

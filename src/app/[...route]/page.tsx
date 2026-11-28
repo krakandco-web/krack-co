@@ -1,12 +1,14 @@
 ﻿import { notFound } from "next/navigation";
 import { Storefront } from "../../components/storefront";
-import { loadCatalogue } from "../../lib/server-catalogue";
+import { loadCatalogue, loadSiteConfig } from "../../lib/server-catalogue";
 import {
   checkoutOpen,
   newsletterOpen,
   razorpayConfigured,
   supabaseConfigured,
 } from "../../lib/supabase/server";
+
+export const dynamic = "force-dynamic";
 
 const pages = [
   "shop",
@@ -32,7 +34,10 @@ export default async function Section({
     !(section === "products" && route.length === 2)
   )
     notFound();
-  const catalogue = await loadCatalogue();
+  const [catalogue, siteConfig] = await Promise.all([
+    loadCatalogue(),
+    loadSiteConfig(),
+  ]);
   if (section === "products" && route.length === 2) {
     const product = catalogue.find((item) => item.slug === slug);
     if (product)
@@ -41,6 +46,7 @@ export default async function Section({
           page="product"
           product={product}
           catalogue={catalogue}
+          siteConfig={siteConfig}
           liveNewsletter={newsletterOpen}
         />
       );
@@ -59,6 +65,7 @@ export default async function Section({
         key={JSON.stringify([initialCollection, initialQuery])}
         page={page}
         catalogue={catalogue}
+        siteConfig={siteConfig}
         liveNewsletter={newsletterOpen}
         initialCollection={initialCollection}
         initialQuery={initialQuery}
@@ -70,6 +77,7 @@ export default async function Section({
       <Storefront
         page={page}
         catalogue={catalogue}
+        siteConfig={siteConfig}
         liveNewsletter={newsletterOpen}
         liveAccount={supabaseConfigured}
         liveCheckout={checkoutOpen}

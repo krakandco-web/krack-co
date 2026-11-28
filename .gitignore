@@ -9,3 +9,5 @@ next-env.d.ts
 /WhatsApp Image *.jpeg
 supabase/.branches/
 supabase/.temp/
+.krak-preview-state.json
+/public/uploads/

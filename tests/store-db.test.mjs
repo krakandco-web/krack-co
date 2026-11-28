@@ -77,6 +77,11 @@ test("Supabase migrations enforce catalogue visibility, ownership and atomic che
     await role(db, "authenticated", ids.admin);
     await db.query("update public.inventory set on_hand=3 where variant_id=$1", [ids.v1]);
     assert.equal((await db.query("select variant_id from public.inventory")).rows.length, 2);
+    await db.query("insert into public.site_settings(key,value) values ('storefront','{\"heroLabel\":\"Test\"}'::jsonb)");
+
+    await role(db, "anon");
+    assert.equal((await db.query("select key from public.site_settings")).rows.length, 1);
+    await assert.rejects(db.query("insert into public.site_settings(key,value) values ('bad','{}'::jsonb)"), /permission denied/);
 
     await role(db, "service_role");
     const lines = JSON.stringify([{ variant_id: ids.v1, quantity: 1 }, { variant_id: ids.v2, quantity: 1 }]);

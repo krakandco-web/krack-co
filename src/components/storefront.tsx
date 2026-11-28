@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Artwork } from "./artwork";
 import { BrandLogo, PeriPeriArtwork } from "./brand-logo";
 import { HeroCarousel } from "./hero-carousel";
@@ -11,6 +11,7 @@ import { AccountPage } from "./account-page";
 import { CheckoutForm } from "./checkout-form";
 import { StorefrontSearch } from "./storefront-search";
 import { collections, money, type Product } from "../lib/catalogue";
+import { defaultSiteConfig, type SiteConfig } from "../lib/site-config";
 
 type Page =
   | "home"
@@ -79,15 +80,30 @@ function updateCart(
   return next;
 }
 
-function ProductArt({ product }: { product: Product }) {
+function resolveProductImages(product: Product) {
+  if (product.images && product.images.length > 0) return product.images;
   if (product.image)
+    return [{ url: product.image, alt: product.imageAlt ?? product.name }];
+  return [];
+}
+
+function ProductArt({
+  product,
+  imageOverride,
+}: {
+  product: Product;
+  imageOverride?: { url: string; alt: string };
+}) {
+  const active = imageOverride ?? resolveProductImages(product)[0];
+  if (active)
     return (
       <Image
-        src={product.image}
-        alt={product.imageAlt ?? product.name}
+        src={active.url}
+        alt={active.alt}
         width={600}
         height={260}
         unoptimized
+        draggable={false}
         className="product-art original-murukku-art"
       />
     );
@@ -99,6 +115,7 @@ function ProductArt({ product }: { product: Product }) {
         width={1200}
         height={614}
         unoptimized
+        draggable={false}
         className="product-art original-murukku-art"
       />
     );
@@ -115,6 +132,175 @@ function ProductArt({ product }: { product: Product }) {
   );
 }
 
+function ProductCardMedia({ product }: { product: Product }) {
+  const images = resolveProductImages(product);
+  const [index, setIndex] = useState(0);
+  const startX = useRef<number | null>(null);
+  const swiped = useRef(false);
+  const hasMultiple = images.length > 1;
+  const safeIndex = images.length ? index % images.length : 0;
+
+  function step(delta: number) {
+    if (!images.length) return;
+    setIndex((current) => (current + delta + images.length) % images.length);
+  }
+
+  return (
+    <div
+      className="product-card-media"
+      onPointerDown={(event) => {
+        if (!hasMultiple) return;
+        startX.current = event.clientX;
+        swiped.current = false;
+      }}
+      onPointerUp={(event) => {
+        if (!hasMultiple || startX.current === null) return;
+        const deltaX = event.clientX - startX.current;
+        startX.current = null;
+        if (Math.abs(deltaX) > 30) {
+          swiped.current = true;
+          step(deltaX < 0 ? 1 : -1);
+        }
+      }}
+      onPointerCancel={() => {
+        startX.current = null;
+      }}
+    >
+      <Link
+        href={`/products/${product.slug}`}
+        onClick={(event) => {
+          if (swiped.current) {
+            event.preventDefault();
+            swiped.current = false;
+          }
+        }}
+      >
+        <ProductArt product={product} imageOverride={images[safeIndex]} />
+      </Link>
+      {product.slug === "original-murukku" && (
+        <span className="bestseller-badge">
+          <span aria-hidden="true">★</span> Bestseller
+        </span>
+      )}
+      {hasMultiple && (
+        <>
+          <button
+            type="button"
+            className="card-gallery-nav prev"
+            aria-label={`Previous ${product.name} image`}
+            onClick={() => step(-1)}
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            className="card-gallery-nav next"
+            aria-label={`Next ${product.name} image`}
+            onClick={() => step(1)}
+          >
+            ›
+          </button>
+          <div className="card-gallery-dots" aria-label="Product images">
+            {images.map((img, i) => (
+              <button
+                key={`${img.url}-${i}`}
+                type="button"
+                aria-label={`View ${product.name} image ${i + 1}`}
+                aria-pressed={i === safeIndex}
+                onClick={() => setIndex(i)}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function ProductDetailGallery({ product }: { product: Product }) {
+  const images = resolveProductImages(product);
+  const [index, setIndex] = useState(0);
+  const startX = useRef<number | null>(null);
+  const safeIndex = images.length ? index % images.length : 0;
+
+  if (!images.length && product.slug === "peri-peri-murukku") {
+    return <PeriPeriArtwork />;
+  }
+
+  return (
+    <div className="product-detail-gallery">
+      <div
+        className="product-detail-stage"
+        onPointerDown={(event) => {
+          if (images.length <= 1) return;
+          startX.current = event.clientX;
+        }}
+        onPointerUp={(event) => {
+          if (images.length <= 1 || startX.current === null) return;
+          const deltaX = event.clientX - startX.current;
+          startX.current = null;
+          if (Math.abs(deltaX) > 30) {
+            setIndex(
+              (current) =>
+                (current + (deltaX < 0 ? 1 : -1) + images.length) %
+                images.length,
+            );
+          }
+        }}
+      >
+        <ProductArt product={product} imageOverride={images[safeIndex]} />
+        {images.length > 1 && (
+          <>
+            <button
+              type="button"
+              className="card-gallery-nav prev"
+              aria-label="Previous image"
+              onClick={() =>
+                setIndex(
+                  (current) => (current - 1 + images.length) % images.length,
+                )
+              }
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="card-gallery-nav next"
+              aria-label="Next image"
+              onClick={() =>
+                setIndex((current) => (current + 1) % images.length)
+              }
+            >
+              ›
+            </button>
+          </>
+        )}
+      </div>
+      {images.length > 1 && (
+        <div className="product-detail-thumbs">
+          {images.map((img, i) => (
+            <button
+              key={`${img.url}-${i}`}
+              type="button"
+              aria-label={`View image ${i + 1}`}
+              aria-pressed={i === safeIndex}
+              onClick={() => setIndex(i)}
+            >
+              <Image
+                src={img.url}
+                alt={img.alt}
+                width={120}
+                height={90}
+                unoptimized
+              />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SnackGrid({
   items,
   add,
@@ -128,15 +314,8 @@ function SnackGrid({
     <div className="snack-grid">
       {items.map((product) => (
         <article className="snack-card" key={product.slug}>
+          <ProductCardMedia product={product} />
           <Link href={`/products/${product.slug}`}>
-            <div className="product-card-media">
-              <ProductArt product={product} />
-              {product.slug === "original-murukku" && (
-                <span className="bestseller-badge">
-                  <span aria-hidden="true">★</span> Bestseller
-                </span>
-              )}
-            </div>
             <h3>{product.name}</h3>
           </Link>
           <div className="card-meta">
@@ -249,6 +428,7 @@ export function Storefront({
   product,
   initialCollection,
   initialQuery,
+  siteConfig = defaultSiteConfig,
 }: {
   page: Page;
   catalogue: readonly Product[];
@@ -259,6 +439,7 @@ export function Storefront({
   product?: Product;
   initialCollection?: string;
   initialQuery?: string;
+  siteConfig?: SiteConfig;
 }) {
   const snapshot = useSyncExternalStore(
     subscribe,
@@ -310,7 +491,11 @@ export function Storefront({
       >
         <div className="shell nav">
           <Link href="/" aria-label="KRAK&CO. home" className="header-brand">
-            <BrandLogo decorative />
+            <BrandLogo
+              decorative
+              src={siteConfig.brandLogoUrl}
+              alt={siteConfig.brandLogoAlt}
+            />
           </Link>
           <nav aria-label="Main navigation">
             <Link href="/" aria-current={page === "home" ? "page" : undefined}>
@@ -381,12 +566,12 @@ export function Storefront({
               <div className="shell hero-grid">
                 <div className="hero-copy">
                   <span className="hero-label">
-                    <b aria-hidden="true">+</b> The New Indian
+                    <b aria-hidden="true">+</b> {siteConfig.heroLabel}
                   </span>
                   <h1 className="hero-heading">
-                    Snacking
+                    {siteConfig.heroHeadingLine1}
                     <br />
-                    <em>Culture.</em>
+                    <em>{siteConfig.heroHeadingLine2}</em>
                     <svg
                       className="hero-sparks"
                       viewBox="0 0 52 49"
@@ -407,10 +592,7 @@ export function Storefront({
                       fill="currentColor"
                     />
                   </svg>
-                  <p>
-                    Bold Indian flavours, classic favourites and indulgent bakes
-                    — crafted for today’s snack lovers.
-                  </p>
+                  <p>{siteConfig.heroDescription}</p>
                   <div className="actions">
                     <Link className="button primary" href="/shop">
                       Shop Now <span aria-hidden="true">→</span>
@@ -420,7 +602,10 @@ export function Storefront({
                     </Link>
                   </div>
                 </div>
-                <HeroCarousel />
+                <HeroCarousel
+                  slides={siteConfig.heroSlides}
+                  logoSrc={siteConfig.brandLogoUrl}
+                />
               </div>
             </section>
             <div className="benefits">
@@ -470,7 +655,7 @@ export function Storefront({
                     aria-label="Shop crunchy snacks"
                   >
                     <Image
-                      src="/branding/hero-crunchy.webp"
+                      src={siteConfig.crunchyTileImage}
                       alt=""
                       width={1536}
                       height={1024}
@@ -478,8 +663,8 @@ export function Storefront({
                       className="range-art"
                     />
                     <div className="range-copy">
-                      <h3>Crunchy</h3>
-                      <p>Murukku, Nimki and other savoury favourites.</p>
+                      <h3>{siteConfig.crunchyTileTitle}</h3>
+                      <p>{siteConfig.crunchyTileDescription}</p>
                       <span className="range-arrow" aria-hidden="true">
                         →
                       </span>
@@ -490,7 +675,7 @@ export function Storefront({
                     aria-label="Shop brownies and sweets"
                   >
                     <Image
-                      src="/branding/hero-brownies.webp"
+                      src={siteConfig.sweetTileImage}
                       alt=""
                       width={1536}
                       height={1024}
@@ -498,8 +683,8 @@ export function Storefront({
                       className="range-art"
                     />
                     <div className="range-copy">
-                      <h3>Brownies</h3>
-                      <p>Rich, fudgy and irresistible.</p>
+                      <h3>{siteConfig.sweetTileTitle}</h3>
+                      <p>{siteConfig.sweetTileDescription}</p>
                       <span className="range-arrow" aria-hidden="true">
                         →
                       </span>
@@ -511,10 +696,10 @@ export function Storefront({
             <section className="home-story">
               <Link
                 href="/our-story"
-                aria-label="Our Story — India’s snacks, in a new avatar"
+                aria-label={`Our Story — ${siteConfig.homeStoryHeading}`}
               >
-                <BrandLogo decorative />
-                <h2>India’s snacks, in a new avatar.</h2>
+                <BrandLogo decorative src={siteConfig.brandLogoUrl} />
+                <h2>{siteConfig.homeStoryHeading}</h2>
                 <span className="story-spark" aria-hidden="true">
                   ✦
                 </span>
@@ -534,11 +719,7 @@ export function Storefront({
         {page === "product" && product && (
           <section className="section shell product-detail">
             <div>
-              {!product.image && product.slug === "peri-peri-murukku" ? (
-                <PeriPeriArtwork />
-              ) : (
-                <ProductArt product={product} />
-              )}
+              <ProductDetailGallery product={product} />
             </div>
             <div>
               <Link href="/shop">All Snacks</Link>
@@ -604,36 +785,28 @@ export function Storefront({
                 <h1>
                   The Story of <em>KRAK&amp;CO.</em>
                 </h1>
-                <p>
-                  KRAK&amp;CO. brings together the regional snacks we grew up
-                  with and the flavours we want to share today. Think crisp
-                  murukku, savoury nimki and a brownie when the occasion calls
-                  for chocolate.
-                </p>
+                <p>{siteConfig.storyBody}</p>
                 <Link className="button primary" href="/shop">
                   Explore the Range
                 </Link>
               </div>
               <div className="story-shopfront">
                 <Image
-                  src="/branding/story-shopfront.webp"
-                  alt="Illustrated KRAK&CO. snack shop with a striped awning, palms and a kite"
+                  src={siteConfig.storyShopfrontImage}
+                  alt={siteConfig.storyShopfrontAlt}
                   width={1536}
                   height={1024}
                   unoptimized
                   loading="eager"
                 />
                 <span className="shopfront-brand">
-                  <BrandLogo decorative />
+                  <BrandLogo decorative src={siteConfig.brandLogoUrl} />
                 </span>
               </div>
             </section>
             <section className="section shell narrow" id="ingredients">
               <h2>Ingredients &amp; Quality</h2>
-              <p>
-                Ingredient and allergen information will appear on individual
-                product pages when the store launches.
-              </p>
+              <p>{siteConfig.ingredientsBody}</p>
               <Link className="button secondary" href="/shop">
                 Browse the Range
               </Link>
@@ -792,7 +965,7 @@ export function Storefront({
           </section>
         )}
       </main>
-      <StorefrontFooter liveNewsletter={liveNewsletter} />
+      <StorefrontFooter liveNewsletter={liveNewsletter} siteConfig={siteConfig} />
     </>
   );
 }

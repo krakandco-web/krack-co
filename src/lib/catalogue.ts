@@ -43,6 +43,11 @@ export const products = [
   },
 ] as const;
 
+export type ProductImage = {
+  url: string;
+  alt: string;
+};
+
 export type Product = {
   slug: string;
   name: string;
@@ -53,6 +58,7 @@ export type Product = {
   x?: number;
   image?: string;
   imageAlt?: string;
+  images?: ProductImage[];
   featured?: boolean;
   variantId?: string;
   variants?: { id: string; size: string; price: number }[];
