@@ -36,10 +36,13 @@ export function siteOrigin(request: Request) {
   return new URL(process.env.NEXT_PUBLIC_SITE_URL || request.url).origin;
 }
 
-export function sameOrigin(request: Request) {
+export function sameOrigin(
+  request: Request,
+  contentType = "application/json",
+) {
   return (
     request.headers.get("origin") === siteOrigin(request) &&
-    request.headers.get("content-type")?.split(";")[0] === "application/json"
+    request.headers.get("content-type")?.split(";")[0] === contentType
   );
 }
 

@@ -10,7 +10,8 @@ const allowedTypes: Record<string, string> = {
 };
 
 export async function POST(request: Request) {
-  if (!sameOrigin(request)) return reply({ error: "Invalid origin." }, 403);
+  if (!sameOrigin(request, "multipart/form-data"))
+    return reply({ error: "Invalid origin." }, 403);
   const access = await requireAdmin();
   if (!access) return reply({ error: "Administrator access required." }, 403);
 

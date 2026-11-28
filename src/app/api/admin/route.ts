@@ -618,7 +618,7 @@ export async function POST(request: Request) {
   const access = await requireAdmin();
   if (!access) return reply({ error: "Administrator access required." }, 403);
 
-  const parsed = operations.safeParse(await requestBody(request));
+  const parsed = operations.safeParse(await requestBody(request, 65536));
   if (!parsed.success) {
     return reply(
       { error: parsed.error.issues[0]?.message ?? "Invalid operation." },
