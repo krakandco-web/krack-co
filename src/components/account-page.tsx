@@ -100,6 +100,7 @@ export function AccountPage({ live = false }: { live?: boolean }) {
 
 type AccountData = {
   user: { email: string } | null;
+  isAdmin?: boolean;
   address?: Record<string, string> | null;
   orders?: {
     id: string;
@@ -309,14 +310,21 @@ function LiveAccount() {
                 </button>
               </form>
             )}
-            <button
-              type="button"
-              className="button secondary"
-              disabled={busy}
-              onClick={() => void submit({ action: "sign-out" })}
-            >
-              Sign Out
-            </button>
+            <div className="actions">
+              {account.isAdmin && (
+                <Link href="/admin" className="button primary">
+                  Open Admin Dashboard →
+                </Link>
+              )}
+              <button
+                type="button"
+                className="button secondary"
+                disabled={busy}
+                onClick={() => void submit({ action: "sign-out" })}
+              >
+                Sign Out
+              </button>
+            </div>
           </div>
           <div className="account-card">
             <h2>Default delivery address</h2>

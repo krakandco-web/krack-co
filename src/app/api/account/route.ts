@@ -34,7 +34,7 @@ export async function GET() {
   } = await database.auth.getUser();
   if (!user) return reply({ user: null });
 
-  const [address, orders] = await Promise.all([
+  const [address, orders, adminCheck] = await Promise.all([
     database
       .from("addresses")
       .select("full_name,phone,line1,line2,city,state,pin")
@@ -48,12 +48,14 @@ export async function GET() {
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(30),
+    database.rpc("is_store_admin"),
   ]);
   if (address.error || orders.error)
     return reply({ error: "Could not load your account." }, 502);
   const { full_name, ...delivery } = address.data ?? {};
   return reply({
     user: { email: user.email },
+    isAdmin: adminCheck.data === true,
     address: address.data ? { ...delivery, fullName: full_name } : null,
     orders: orders.data,
   });

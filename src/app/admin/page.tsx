@@ -94,9 +94,16 @@ export default function AdminPage() {
         </p>
       )}
       {error && (
-        <p role="alert" className="admin-banner error">
-          {error}
-        </p>
+        <div className="admin-stack">
+          <p role="alert" className="admin-banner error">
+            {error}
+          </p>
+          <div className="actions">
+            <Link href="/account" className="button primary">
+              Sign In at Account →
+            </Link>
+          </div>
+        </div>
       )}
       {!data && !error && <p role="status">Loading store control center…</p>}
 
