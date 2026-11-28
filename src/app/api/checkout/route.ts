@@ -170,7 +170,7 @@ export async function POST(request: Request) {
         value.address,
         value.method,
         value.expectedTotal,
-        value.lines.toSorted((a, b) =>
+        [...value.lines].sort((a, b) =>
           a.variant_id.localeCompare(b.variant_id),
         ),
       ]),

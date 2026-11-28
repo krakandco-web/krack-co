@@ -13,12 +13,12 @@ export async function loadCatalogue(): Promise<readonly Product[]> {
         .flatMap((row) => {
           const category = store.categories.find((c) => c.id === row.category_id && c.active);
           if (!category) return [];
-          const variants = row.product_variants
+          const variants = [...row.product_variants]
             .filter((v) => v.active)
-            .toSorted((a, b) => a.display_order - b.display_order);
+            .sort((a, b) => a.display_order - b.display_order);
           const first = variants[0];
           if (!first) return [];
-          const sortedMedia = row.product_images.toSorted(
+          const sortedMedia = [...row.product_images].sort(
             (a, b) => a.display_order - b.display_order,
           );
           const gallery = sortedMedia.flatMap((media) => {
@@ -54,57 +54,64 @@ export async function loadCatalogue(): Promise<readonly Product[]> {
     return products;
   }
 
-  const database = publicDatabase();
-  const { data, error } = await database
-    .from("products")
-    .select(
-      "slug,name,description,featured,category:categories!inner(name),product_images(path,alt_text,display_order),product_variants(id,pack_size,price_paise,display_order)",
-    )
-    .eq("active", true)
-    .eq("category.active", true)
-    .eq("product_variants.active", true)
-    .order("name");
-  if (error)
-    throw new Error("Could not load the product catalogue", { cause: error });
+  try {
+    const database = publicDatabase();
+    const { data, error } = await database
+      .from("products")
+      .select(
+        "slug,name,description,featured,category:categories!inner(name),product_images(path,alt_text,display_order),product_variants(id,pack_size,price_paise,display_order)",
+      )
+      .eq("active", true)
+      .eq("category.active", true)
+      .eq("product_variants.active", true)
+      .order("name");
+    if (error) {
+      console.error("Could not load the product catalogue from Supabase:", error);
+      return products;
+    }
 
-  return data.flatMap((row) => {
-    const category = row.category as unknown as { name: string };
-    const variants = row.product_variants.toSorted(
-      (a, b) => a.display_order - b.display_order,
-    );
-    const first = variants[0];
-    if (!first) return [];
-    const sortedMedia = row.product_images.toSorted(
-      (a, b) => a.display_order - b.display_order,
-    );
-    const gallery = sortedMedia.map((media) => ({
-      url: database.storage.from("product-media").getPublicUrl(media.path).data
-        .publicUrl,
-      alt: media.alt_text || row.name,
-    }));
-    const preview = products.find((item) => item.slug === row.slug);
-    return [
-      {
-        slug: row.slug,
-        name: row.name,
-        description: row.description,
-        collection: category.name,
-        price: first.price_paise,
-        size: first.pack_size,
-        featured: row.featured,
-        variantId: first.id,
-        variants: variants.map((item) => ({
-          id: item.id,
-          size: item.pack_size,
-          price: item.price_paise,
-        })),
-        x: preview?.x,
-        image: gallery[0]?.url,
-        imageAlt: gallery[0]?.alt,
-        images: gallery,
-      },
-    ];
-  });
+    return data.flatMap((row) => {
+      const category = row.category as unknown as { name: string };
+      const variants = [...(row.product_variants ?? [])].sort(
+        (a, b) => a.display_order - b.display_order,
+      );
+      const first = variants[0];
+      if (!first) return [];
+      const sortedMedia = [...(row.product_images ?? [])].sort(
+        (a, b) => a.display_order - b.display_order,
+      );
+      const gallery = sortedMedia.map((media) => ({
+        url: database.storage.from("product-media").getPublicUrl(media.path)
+          .data.publicUrl,
+        alt: media.alt_text || row.name,
+      }));
+      const preview = products.find((item) => item.slug === row.slug);
+      return [
+        {
+          slug: row.slug,
+          name: row.name,
+          description: row.description,
+          collection: category.name,
+          price: first.price_paise,
+          size: first.pack_size,
+          featured: row.featured,
+          variantId: first.id,
+          variants: variants.map((item) => ({
+            id: item.id,
+            size: item.pack_size,
+            price: item.price_paise,
+          })),
+          x: preview?.x,
+          image: gallery[0]?.url,
+          imageAlt: gallery[0]?.alt,
+          images: gallery,
+        },
+      ];
+    });
+  } catch (err) {
+    console.error("Could not load the product catalogue from Supabase:", err);
+    return products;
+  }
 }
 
 export async function loadSiteConfig(): Promise<SiteConfig> {
